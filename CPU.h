@@ -1,7 +1,7 @@
 #pragma once
 #include<cstdint>
 #include"Memory.h"
-#include"Instruction.h"
+#include"Instructions.h"
 class CPU
 {
 private:
