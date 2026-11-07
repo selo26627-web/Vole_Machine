@@ -1,3 +1,4 @@
+
 #include "Instructions.h"
 #include <cctype>
 
@@ -7,20 +8,23 @@ Instruction::Instruction(string rawInstruction) {
 }
 
 void Instruction::decode() {
-    if (rawInstruction.length() == 4) {
-        opcode = rawInstruction.substr(0, 1);
-        operands = rawInstruction.substr(1, 3);
-    }
+    opcode = rawInstruction.substr(0, 1);
+    R = stoi(rawInstruction.substr(1, 1), nullptr, 16);
+    S = stoi(rawInstruction.substr(2, 1), nullptr, 16);
+    T = stoi(rawInstruction.substr(3, 1), nullptr, 16);
+    XY = stoi(rawInstruction.substr(2, 2), nullptr, 16);
 }
 
 bool Instruction::isValid() const {
 
-    if (rawInstruction.length() != 4)
+    if (rawInstruction.length() != 4) {
         return false;
+    }
 
     for (char c : rawInstruction) {
-        if (!isxdigit(c))
+        if (!isxdigit(static_cast<unsigned char>(c))) {
             return false;
+        }
     }
 
     char op = toupper(rawInstruction[0]);
@@ -44,17 +48,27 @@ bool Instruction::isValid() const {
         case 'C':
             return rawInstruction.substr(1, 3) == "000";
 
-
         default:
             return false;
     }
 }
 
-string Instruction::getOpcode() const {
-    return opcode;
+int Instruction::getOpcode() const {
+    return stoi(opcode, nullptr, 16);
 }
 
-string Instruction::getOperands() const {
-    return operands;
+int Instruction::getR() const {
+    return R;
 }
 
+int Instruction::getS() const {
+    return S;
+}
+
+int Instruction::getT() const {
+    return T;
+}
+
+int Instruction::getXY() const {
+    return XY;
+}
