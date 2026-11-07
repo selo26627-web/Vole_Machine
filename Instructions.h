@@ -2,22 +2,27 @@
 #define INSTRUCTION_H
 
 #include <string>
+#include <cstdint>
 using namespace std;
 
 class Instruction {
 private:
-    string rawInstruction;
-    string opcode;
-    string operands;
+    uint16_t rawInstruction;
+    int opcode;
+    int R, S, T, XY;
 
 public:
     Instruction(string rawInstruction);
+    Instruction(uint16_t rawInstruction);
 
     void decode();
     bool isValid() const;
 
-    string getOpcode() const;
-    string getOperands() const;
+    int getOpcode() const;
+    int getR() const;
+    int getS() const;
+    int getT() const;
+    int getXY() const;
 };
 
 #endif
