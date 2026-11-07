@@ -3,58 +3,54 @@
 #include <cctype>
 
 Instruction::Instruction(string rawInstruction) {
+    this->rawInstruction = static_cast<uint16_t>(
+        stoul(rawInstruction, nullptr, 16)
+    );
+    decode();
+}
+
+Instruction::Instruction(uint16_t rawInstruction) {
     this->rawInstruction = rawInstruction;
     decode();
 }
 
 void Instruction::decode() {
-    opcode = rawInstruction.substr(0, 1);
-    R = stoi(rawInstruction.substr(1, 1), nullptr, 16);
-    S = stoi(rawInstruction.substr(2, 1), nullptr, 16);
-    T = stoi(rawInstruction.substr(3, 1), nullptr, 16);
-    XY = stoi(rawInstruction.substr(2, 2), nullptr, 16);
+    opcode = (rawInstruction >> 12) & 0xF;
+    R = (rawInstruction >> 8) & 0xF;
+    S = (rawInstruction >> 4) & 0xF;
+    T = rawInstruction & 0xF;
+    XY = rawInstruction & 0xFF;
 }
 
 bool Instruction::isValid() const {
+    switch (opcode) {
+    case 0x1:
+    case 0x2:
+    case 0x3:
+    case 0x5:
+    case 0x6:
+    case 0x7:
+    case 0x8:
+    case 0x9:
+    case 0xB:
+        return true;
 
-    if (rawInstruction.length() != 4) {
+    case 0x4:
+        return R == 0;
+
+    case 0xA:
+        return S == 0;
+
+    case 0xC:
+        return R == 0 && S == 0 && T == 0;
+
+    default:
         return false;
-    }
-
-    for (char c : rawInstruction) {
-        if (!isxdigit(static_cast<unsigned char>(c))) {
-            return false;
-        }
-    }
-
-    char op = toupper(rawInstruction[0]);
-
-    char validOps[] = {'1', '2', '3', '5', '6', '7', '8', '9', 'B'};
-
-    for (int i = 0; i < 9; i++) {
-        if (op == validOps[i]) {
-            return true;
-        }
-    }
-
-    switch (op) {
-
-        case '4':
-            return rawInstruction[1] == '0';
-
-        case 'A':
-            return rawInstruction[2] == '0';
-
-        case 'C':
-            return rawInstruction.substr(1, 3) == "000";
-
-        default:
-            return false;
     }
 }
 
 int Instruction::getOpcode() const {
-    return stoi(opcode, nullptr, 16);
+    return opcode;
 }
 
 int Instruction::getR() const {
