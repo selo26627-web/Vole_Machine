@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="Vole_Machine.vcxproj" />
+  <Project Path="Vole_Machine.vcxproj" Id="61e87d24-5484-4857-b614-de006fb4d10c" />
 </Solution>

@@ -1,17 +1,19 @@
 #ifndef MACHINE_H
 #define MACHINE_H
 
-#include "Memory.h"
-#include "ProgramLoader.h"
-#include "CPU.h"
+
 #include "Screen.h"
+#include "Memory.h"
+#include "CPU.h"
+
+
+
 
 class Machine {
 private:
+	Screen screen;
 	Memory memory;
 	CPU cpu;
-	Screen screen;
-	ProgramLoader loader;
 
 public:
 

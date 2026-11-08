@@ -1,9 +1,11 @@
 #include "Machine.h"
+#include "Program loader.h"
 #include <iostream>
 using namespace std;
 
-Machine::Machine() : memory(), cpu(memory) {
-	// Initialize the machine components
+Machine::Machine() : screen(), memory(screen), cpu(memory) {
+
+
 }
 
 
@@ -18,9 +20,9 @@ void Machine::run(bool stepByStep) {
 	if (stepByStep) {
 		cin.ignore();
 		while (true) {
-			cpu.executeInstruction();
+			cpu.step();
 			displayAll();
-			if (cpu.getPC() == 0xFF) {
+			if (cpu.isHalted() || cpu.getPC() == 0xFF) {
 				break;
 			}
 			else {
@@ -31,8 +33,8 @@ void Machine::run(bool stepByStep) {
 	}
 	else {
 		while (true) {
-			cpu.executeInstruction();
-			if (cpu.getPC() == 0xFF) {
+			cpu.step();
+			if (cpu.isHalted() || cpu.getPC() == 0xFF) {
 				break;
 			}
 		}
@@ -99,8 +101,13 @@ void Machine::loadProgram() {
 	cout << "Enter the start address: ";
 	cin >> hex >> start_address;
 	if (start_address % 2 == 0 && start_address < 0xFF) {
-		loader.loadProgram(filename, start_address, memory);
-		setPC(start_address);
+		ProgramLoader loader(filename, start_address, memory);
+
+		if (loader.validateStartAddress(start_address) &&
+			loader.validateProgramFormat()) {
+			loader.loadProgram();
+			setPC(start_address);
+		}
 	}
 	else {
 		cout << "Error: Start address must be even and < 0xFF" << endl;
@@ -126,14 +133,28 @@ void Machine::editRegister() {
 }
 
 void Machine::setPC(int start_address) {
-	cpu.setPC(start_address);
+	if (start_address >= 0 && start_address <= 0xFF) {
+		cpu.setPC(start_address);
+	}
+	else {
+		cout << "Invalid PC address!" << endl;
+	}
 }
 
 void Machine::displayAll() {
 	cout << "Memory Contents:" << endl;
-	memory.display();
+	for (int row = 0; row < 16; row++) {
+		for (int col = 0; col < 16; col++) {
+			int address = row * 16 + col;
+			cout << hex << memory.read(address) << "\t";
+		}
+		cout << endl;
+	}
 	cout << "CPU Registers:" << endl;
-	cpu.displayRegisters();
+	for (int i = 0; i < 16; i++) {
+		cout << "R" << hex << i << " = "
+			<< hex << (int)cpu.getRegister(i) << endl;
+	}
 	cout << "PC: " << hex << cpu.getPC() << endl;
 	cout << "IR: " << hex << cpu.getIR() << endl;
 	cout << "Screen Contents:" << endl;
@@ -143,8 +164,14 @@ void Machine::displayAll() {
 
 void Machine::reset() {
 	memory.clear();
-	cpu.reset();
+	cpu.reset(0x00);
 	screen.clear();
+}
+
+int main() {
+	Machine machine;
+	machine.start();
+	return 0;
 }
 
 

@@ -139,11 +139,19 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="Instructions.cpp" />
     <ClCompile Include="Machine.cpp" />
-    <ClCompile Include="Vole_Machine.cpp" />
+    <ClCompile Include="Memory.cpp" />
+    <ClCompile Include="Program loader.cpp" />
+    <ClCompile Include="Screen.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="CPU.h" />
+    <ClInclude Include="Instructions.h" />
     <ClInclude Include="Machine.h" />
+    <ClInclude Include="Memory.h" />
+    <ClInclude Include="Program loader.h" />
+    <ClInclude Include="Screen.h" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
