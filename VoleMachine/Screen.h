@@ -8,5 +8,8 @@ public:
 	void write(int value);
 	void display();
 	void clear();
+                const std::vector<int>& getBuffer() const {
+                                  return buffer;
+                 }
 };
 #endif
