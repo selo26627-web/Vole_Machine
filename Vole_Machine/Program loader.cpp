@@ -26,15 +26,20 @@ bool ProgramLoader::parseLine(string line) {
     if (line[0] == ';')
         return true;
 
-    // Extract exactly four characters
-    if (line.length() != 4)
+    // Check if the line contains at least four characters
+    if (line.length() < 4)
         return false;
 
+    // Extract the first four characters as the instruction
     string instructionText = line.substr(0, 4);
 
-    Instruction instruction(instructionText);
-
-    return instruction.isValid();
+    // Check that all four characters are hexadecimal digits
+    for (char c : instructionText) {
+        if (!isxdigit(static_cast<unsigned char>(c)))
+            return false;
+    }
+    Instruction isValidInstruction(instructionText);
+	return isValidInstruction.isValid();
 }
 
 bool ProgramLoader::validateStartAddress(int startAddress) {
@@ -71,6 +76,7 @@ bool ProgramLoader::validateProgramFormat() {
             continue;
 
         if (!parseLine(line)) {
+            cout << "Invalid line: [" << line << "]" << endl;
             file.close();
             return false;
         }
@@ -122,17 +128,13 @@ void ProgramLoader::loadProgram() {
 
         if (line[first] == ';')
             continue;
-
-        // Read instruction characters
         string instructionText = line.substr(first, 4);
 
         int instructionValue = stoi(instructionText, nullptr, 16);
 
-        // Split the 16-bit instruction into two 8-bit values
+
         int high = (instructionValue >> 8) & 0xFF;
         int low = instructionValue & 0xFF;
-
-        // Store both bytes in consecutive memory cells
         memory.write(address, high);
         memory.write(address + 1, low);
 

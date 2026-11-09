@@ -8,60 +8,79 @@ Machine::Machine() : screen(), memory(screen), cpu(memory) {
 
 }
 
-
 void Machine::start() {
 	int choice = 4;
+
 	while (choice != 0) {
 		choice = menu();
 	}
 }
 
 void Machine::run(bool stepByStep) {
+	int steps = 0;
+
 	if (stepByStep) {
 		cin.ignore();
-		while (true) {
-			cpu.step();
+	}
+
+	while (!cpu.isHalted() && steps < 20) {
+
+		cout << "\nPC before step: " << hex
+			<< (int)cpu.getPC() << endl;
+
+		cpu.step();
+
+		cout << "IR: " << hex << cpu.getIR() << endl;
+		cout << "Halted: " << cpu.isHalted() << endl;
+
+		steps++;
+
+		if (stepByStep) {
 			displayAll();
-			if (cpu.isHalted() || cpu.getPC() == 0xFF) {
-				break;
-			}
-			else {
+
+			if (!cpu.isHalted()) {
+				cout << "Press Enter for next instruction...";
 				cin.get();
 			}
+		}
 
+		if (cpu.getPC() == 0xFF) {
+			break;
 		}
 	}
-	else {
-		while (true) {
-			cpu.step();
-			if (cpu.isHalted() || cpu.getPC() == 0xFF) {
-				break;
-			}
-		}
-		displayAll();
+
+	displayAll();
+
+	if (!cpu.isHalted()) {
+		cout << "ERROR: CPU did not halt" << endl;
 	}
 }
 
 int Machine::menu() {
 	int choice;
 
-	cout << "Menu: " << endl;
-	cout << "1. Load Program" << endl;
-	cout << "2. Edit Memory" << endl;
-	cout << "3. Edit Register" << endl;
-	cout << "4. Set PC" << endl;
-	cout << "5. Run Program" << endl;
-	cout << "6. Display All" << endl;
-	cout << "7. Reset" << endl;
+	cout << "\nMenu:\n";
+	cout << "1. Load Program\n";
+	cout << "2. Edit Memory\n";
+	cout << "3. Edit Register\n";
+	cout << "4. Set PC\n";
+	cout << "5. Run Program\n";
+	cout << "6. Display All\n";
+	cout << "7. Reset\n";
+	cout << "0. Exit\n";
 	cout << "Enter your choice: ";
-	cin >> choice;
+
+	if (!(cin >> choice)) {
+		cin.clear();
+		cin.ignore(10000, '\n');
+		cout << "Invalid input! Try again.\n";
+		return -1;
+	}
 
 	switch (choice) {
-
 	case 1:
 		loadProgram();
 		break;
-
 	case 2:
 		editMemory();
 		break;
@@ -76,10 +95,10 @@ int Machine::menu() {
 		break;
 	}
 	case 5: {
-		bool stepByStep;
+		int stepByStep;
 		cout << "Run step by step? (1 for yes, 0 for no): ";
 		cin >> stepByStep;
-		run(stepByStep);
+		run(stepByStep == 1);
 		break;
 	}
 	case 6:
@@ -88,29 +107,49 @@ int Machine::menu() {
 	case 7:
 		reset();
 		break;
+	case 0:
+		return 0;
 	default:
-		cout << "Invalid choice" << endl;
+		cout << "Invalid choice!\n";
 	}
+
 	return choice;
 }
 void Machine::loadProgram() {
+	cout << " Entered loadProgram()" << endl;
+
 	string filename;
 	cout << "Enter the filename to load: ";
-	cin >> filename;
+	getline(cin >> ws, filename);
+	cout << " Filename = " << filename << endl;
+
 	int start_address;
 	cout << "Enter the start address: ";
 	cin >> hex >> start_address;
+
+	cout << ": Start address = " << start_address << endl;
+
 	if (start_address % 2 == 0 && start_address < 0xFF) {
 		ProgramLoader loader(filename, start_address, memory);
 
+		cout << " Loader created" << endl;
+
 		if (loader.validateStartAddress(start_address) &&
 			loader.validateProgramFormat()) {
+
+			cout << " Validation passed" << endl;
+
 			loader.loadProgram();
 			setPC(start_address);
+
+			cout << "Program loaded successfully!" << endl;
+		}
+		else {
+			cout << "Validation failed!" << endl;
 		}
 	}
 	else {
-		cout << "Error: Start address must be even and < 0xFF" << endl;
+		cout << "Invalid start address!" << endl;
 	}
 }
 
@@ -167,15 +206,6 @@ void Machine::reset() {
 	cpu.reset(0x00);
 	screen.clear();
 }
-
-int main() {
-	Machine machine;
-	machine.start();
-	return 0;
-}
-
-
-
 
 
 

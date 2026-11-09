@@ -141,6 +141,7 @@
   <ItemGroup>
     <ClCompile Include="Instructions.cpp" />
     <ClCompile Include="Machine.cpp" />
+    <ClCompile Include="main.cpp" />
     <ClCompile Include="Memory.cpp" />
     <ClCompile Include="Program loader.cpp" />
     <ClCompile Include="Screen.cpp" />
